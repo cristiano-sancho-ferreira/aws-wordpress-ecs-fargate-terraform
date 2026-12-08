@@ -1,0 +1,64 @@
+version: 0.2
+
+phases:
+  install:
+    runtime-versions:
+      dotnet: 10.0
+    commands:
+      - export TF_MODULE="app-portalrhwp"  
+      - export TF_COMMAND="apply"
+
+      - apt install unzip -y
+      - docker --version      
+      - dotnet --version
+
+      - python parameters.py portalrhweb $ENV
+      - ls -la
+
+      # Extrai account_client do tfvars gerado — usado nos caminhos do S3
+      - export TF_ACCOUNT=$(grep 'account_client' $ENV.tfvars | tr -d ' "' | cut -d'=' -f2)
+     
+      - echo "=== Configuracao ==="
+      - echo "ENV=$ENV  |  TF_COMMAND=$TF_COMMAND  |  TF_VERSION=$TF_VERSION |  TF_BUCKET=$TF_BUCKET |  TF_ACCOUNT=$TF_ACCOUNT"
+
+      - |
+        if aws s3 ls s3://${TF_BUCKET}/artifactory/terraform_${TF_VERSION}_linux_amd64.zip ; then
+          echo "Terraform already exists in S3, downloading..."
+          aws s3 cp s3://${TF_BUCKET}/artifactory/terraform_${TF_VERSION}_linux_amd64.zip .
+        else
+          echo "Terraform not found in S3, downloading from the internet..."
+          wget https://releases.hashicorp.com/terraform/${TF_VERSION}/terraform_${TF_VERSION}_linux_amd64.zip
+          aws s3 cp terraform_${TF_VERSION}_linux_amd64.zip s3://${TF_BUCKET}/artifactory/terraform_${TF_VERSION}_linux_amd64.zip
+        fi
+      - "unzip terraform_${TF_VERSION}_linux_amd64.zip"
+      - "chmod +x terraform"
+      - "mv terraform /usr/local/bin/"
+      - "pwd"
+
+  pre_build:
+    commands:
+
+      - aws s3 cp $ENV.tfvars s3://$TF_BUCKET/clients/$TF_ACCOUNT/$ENV/$TF_MODULE/$ENV.tfvars
+
+      - cd $CODEBUILD_SRC_DIR/infra/$TF_MODULE
+      - echo "=== Terraform $TF_COMMAND  [ENV=$ENV] ==="
+
+      # Inicializa o Terraform
+      - terraform init -var-file="../../$ENV.tfvars" -backend-config="region=us-east-2" -backend-config="bucket=$TF_BUCKET" -backend-config="key=clients/$TF_ACCOUNT/$ENV/$TF_MODULE/terraform.tfstate" -migrate-state
+      - terraform validate
+      - terraform version
+
+  build:
+    commands:
+
+      - echo "Running Terraform $TF_COMMAND"
+      - terraform $TF_COMMAND -auto-approve -var-file="../../$ENV.tfvars" -parallelism=3
+
+      # Se erro, dar um break
+      - if [ $? -ne 0 ]; then exit $?; fi
+          
+  post_build:
+    commands:
+      - echo "Terraform $TF_COMMAND [ENV=$ENV] finalizado em $(date)"
+
+
