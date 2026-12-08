@@ -5,7 +5,7 @@ phases:
     runtime-versions:
       dotnet: 10.0
     commands:
-      - export TF_MODULE="app-portalrhwp"  
+      - export TF_MODULE="wordpress" 
       - export TF_COMMAND="apply"
 
       - apt install unzip -y
