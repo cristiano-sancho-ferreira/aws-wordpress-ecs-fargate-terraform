@@ -4,8 +4,8 @@ variable "common_tags" {
   description = "Tags padrao aplicadas a todos os recursos"
   type        = map(string)
   default = {
-    ManagedBy  = "terraform"
-    Owner      = "sancho"
+    ManagedBy = "terraform"
+    Owner     = "sancho"
   }
 }
 

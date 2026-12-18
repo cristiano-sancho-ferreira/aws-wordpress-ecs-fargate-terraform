@@ -41,9 +41,3 @@ data "aws_subnets" "private" {
   }
 }
 
-data "aws_acm_certificate" "this" {
-  provider    = aws.us_east_1
-  domain      = "*.${var.organization_name}.com"
-  statuses    = ["ISSUED"]
-  most_recent = true
-}

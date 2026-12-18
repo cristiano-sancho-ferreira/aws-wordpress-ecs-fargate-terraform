@@ -9,8 +9,7 @@ phases:
       - export TF_COMMAND="destroy"
 
       - apt install unzip -y
-      - docker --version      
-      - dotnet --version
+      - docker --version 
 
       - python parameters.py wordpress $ENV
       - ls -la

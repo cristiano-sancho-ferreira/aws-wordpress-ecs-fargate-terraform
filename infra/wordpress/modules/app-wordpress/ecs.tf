@@ -73,8 +73,6 @@ resource "aws_ecs_task_definition" "site" {
       [
         { name = "DB_HOST", value = "${aws_db_instance.this.address}:${aws_db_instance.this.port}" },
         { name = "WP_SITEURL", value = "${each.value.domain_name}" },
-        { name = "DB_NAME_AR", value = each.value.db_name_ar },
-        { name = "DB_NAME_EC", value = each.value.db_name_ec },
         { name = "DB_NAME", value = each.value.db_name }
       ]
     )
