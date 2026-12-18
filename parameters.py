@@ -59,14 +59,14 @@ def main() -> None:
         print("Acessando parâmetros no SSM Parameter Store")
         #recupera o parametro no ssm (se existir)
         ssm = boto3.client('ssm')
-        parameter = ssm.get_parameter(Name=f'/{app}/vicunha/{env}',WithDecryption=True)
+        parameter = ssm.get_parameter(Name=f'/{app}/sancho/{env}',WithDecryption=True)
         parameters=json.loads(parameter['Parameter']['Value'])
         for par in parameters:
             value = parameters[par]
             formatted_value = format_terraform_value(value)
             file_object_to.writelines(f'{par} = {formatted_value}\n')
     except ClientError as e:
-        print( f"Parâmetro: /{app}/vicunha/{env} - " + str(e))
+        print( f"Parâmetro: /{app}/sancho/{env} - " + str(e))
     file_object_to.close()
 
 if __name__ == "__main__":

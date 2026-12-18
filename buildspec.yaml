@@ -6,7 +6,7 @@ phases:
       dotnet: 10.0
     commands:
       - export TF_MODULE="wordpress" 
-      - export TF_COMMAND="apply"
+      - export TF_COMMAND="destroy"
 
       - apt install unzip -y
       - docker --version      
