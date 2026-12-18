@@ -58,3 +58,9 @@ variable "waf_rate_limit" {
   type        = number
   default     = 2000
 }
+
+variable "domain_name" {
+  description = "Domain name for the application"
+  type        = string
+  default     = "xpto.com"
+}

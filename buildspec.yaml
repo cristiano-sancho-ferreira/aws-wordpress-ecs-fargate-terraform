@@ -44,7 +44,7 @@ phases:
       - echo "=== Terraform $TF_COMMAND  [ENV=$ENV] ==="
 
       # Inicializa o Terraform
-      - terraform init -var-file="../../$ENV.tfvars" -backend-config="region=us-east-2" -backend-config="bucket=$TF_BUCKET" -backend-config="key=clients/$TF_ACCOUNT/$ENV/$TF_MODULE/terraform.tfstate" -migrate-state
+      - terraform init -var-file="../../$ENV.tfvars" -backend-config="region=us-east-1" -backend-config="bucket=$TF_BUCKET" -backend-config="key=clients/$TF_ACCOUNT/$ENV/$TF_MODULE/terraform.tfstate" -migrate-state
       - terraform validate
       - terraform version
 

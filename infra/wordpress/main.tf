@@ -47,7 +47,7 @@ module "app_wordpress" {
       target_group_name     = "tg-${var.environment}-portal-wp"
       health_check_path     = "/wp-admin/about.php"
       http_listener_forward = true
-      domain_name           = "meurh-${var.environment}.vicunha.com"
+      domain_name           = "meurh-${var.environment}.${var.domain_name}"
       db_name               = "db_wp"
     }
   }

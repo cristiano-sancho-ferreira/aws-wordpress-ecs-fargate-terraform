@@ -3,7 +3,7 @@
 python parameters.py portalrhweb dev
 
 cd infra/app-portalrhweb-cicd
-terraform init -var-file="../../dev.tfvars" -backend-config="region=us-east-2" -backend-config="bucket=vicunha-682197557619-terraform-state" -upgrade 
+terraform init -var-file="../../dev.tfvars" -backend-config="region=us-east-2" -backend-config="bucket=sancho-682197557619-terraform-state" -upgrade 
 terraform validate
 terraform fmt -recursive   
 terraform plan -var-file="../../dev.tfvars"
