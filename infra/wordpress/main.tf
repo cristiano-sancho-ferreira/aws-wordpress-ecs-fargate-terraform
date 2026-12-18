@@ -12,7 +12,7 @@ locals {
 
 
 module "app_wordpress" {
-  source = "./modules/wordpress"
+  source = "./modules/app-wordpress"
 
   providers = {
     aws           = aws
