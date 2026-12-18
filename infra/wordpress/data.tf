@@ -5,6 +5,6 @@ data "aws_caller_identity" "current" {}
 data "aws_vpc" "main" {
   filter {
     name   = "tag:Name"
-    values = ["vicunha-${var.environment}-vpc"]
+    values = ["${var.organization_name}-${var.environment}-vpc"]
   }
 }

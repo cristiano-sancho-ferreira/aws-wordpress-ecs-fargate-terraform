@@ -33,7 +33,3 @@ output "rds_endpoint" {
   value       = module.app_wordpress.rds_endpoint
 }
 
-output "rds_master_secret_arn" {
-  description = "ARN do segredo gerenciado pelo RDS para o usuario mestre DEV"
-  value       = module.app_wordpress.rds_master_secret_arn
-}

@@ -10,7 +10,7 @@ data "aws_ec2_managed_prefix_list" "cloudfront_origin_facing" {
 data "aws_vpc" "main" {
   filter {
     name   = "tag:Name"
-    values = ["vicunha-${var.environment}-vpc"]
+    values = ["${var.organization_name}-${var.environment}-vpc"]
   }
 }
 
@@ -35,15 +35,15 @@ data "aws_subnets" "private" {
   filter {
     name = "tag:Name"
     values = [
-      "vicunha-${var.environment}-priv-app-a",
-      "vicunha-${var.environment}-priv-app-b"
+      "${var.organization_name}-${var.environment}-priv-app-a",
+      "${var.organization_name}-${var.environment}-priv-app-b"
     ]
   }
 }
 
 data "aws_acm_certificate" "this" {
   provider    = aws.us_east_1
-  domain      = "*.vicunha.com"
+  domain      = "*.${var.organization_name}.com"
   statuses    = ["ISSUED"]
   most_recent = true
 }

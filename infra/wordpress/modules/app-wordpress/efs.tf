@@ -3,11 +3,6 @@
 # =============================================================================
 # ATENÇÃO: cada EFS contém os arquivos do WordPress (/var/www/html).
 # Perder um EFS significa perder o site. NUNCA destruir sem backup confirmado.
-#
-# DÉBITO TÉCNICO #4:
-#   Cada EFS tem apenas 1 mount target (1 AZ). Adicionar mount target em
-#   segunda AZ para redundância — operação sem downtime, mas requer
-#   atualização do ECS service para usar subnets de ambas as AZs.
 # =============================================================================
 
 resource "aws_efs_file_system" "site" {
@@ -28,13 +23,31 @@ resource "aws_efs_file_system" "site" {
 }
 
 # ---------- Mount targets -----------------------------------------------------
-# Cada site tem exatamente 1 mount target na subnet configurada (estado atual).
-# Para adicionar redundância: duplicar com `efs_mount_subnet_id_b` futuramente.
+# Dois mount targets por site (uma por AZ) para redundância.
+# Operação sem downtime — o EFS aceita conexões de ambas as AZs simultaneamente.
 
-resource "aws_efs_mount_target" "site" {
+resource "aws_efs_mount_target" "site_a" {
   for_each = var.sites
 
   file_system_id  = aws_efs_file_system.site[each.key].id
   subnet_id       = data.aws_subnets.private.ids[0]
-  security_groups = [aws_security_group.alb.id]
+  security_groups = [aws_security_group.efs.id]
+}
+
+resource "aws_efs_mount_target" "site_b" {
+  for_each = var.sites
+
+  file_system_id  = aws_efs_file_system.site[each.key].id
+  subnet_id       = data.aws_subnets.private.ids[1]
+  security_groups = [aws_security_group.efs.id]
+}
+
+
+resource "aws_efs_backup_policy" "site" {
+  for_each       = var.sites
+  file_system_id = aws_efs_file_system.site[each.key].id
+
+  backup_policy {
+    status = var.environment == "prd1" ? "ENABLED" : "DISABLED"
+  }
 }

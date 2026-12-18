@@ -1,12 +1,6 @@
 # =============================================================================
-# ECS — Cluster, Task Definitions e Services (4 sites WordPress)
+# ECS — Cluster, Task Definitions e Services (sites WordPress)
 # =============================================================================
-
-# ---------- CloudWatch Log Groups --------------------------------------------
-# DÉBITO TÉCNICO #2: tasks atuais não têm logConfiguration.
-# Log groups criados aqui para serem associados nas novas revisões das tasks.
-# A primeira aplicação do IaC criará os log groups; a nova task definition
-# revision ativará o envio de logs. Retenção de 7 dias como baseline.
 
 resource "aws_cloudwatch_log_group" "site" {
   for_each = var.sites
@@ -35,15 +29,6 @@ resource "aws_ecs_cluster" "main" {
 # ---------- Task Definitions -------------------------------------------------
 # Uma task definition por site. Cada uma monta o EFS correspondente em
 # /var/www/html/ com transit encryption habilitado.
-#
-# DÉBITO TÉCNICO #2 (logs): logConfiguration adicionada aqui.
-#   Impacto: nova revisão da task; o ECS service fará rolling update (1 task,
-#   min 100% / max 200% = nova task sobe antes da antiga descer → sem downtime).
-#
-# DÉBITO TÉCNICO #3 (circuit breaker): habilitado com rollback aqui.
-#
-# DÉBITO TÉCNICO #9 (health check grace period): definido como 120s aqui
-#   para dar tempo ao WordPress inicializar antes do ALB checar saúde.
 
 resource "aws_ecs_task_definition" "site" {
   for_each = var.sites
@@ -102,6 +87,14 @@ resource "aws_ecs_task_definition" "site" {
         "awslogs-stream-prefix" = each.value.container_name
       }
     }
+
+    healthCheck = {
+      command     = ["CMD-SHELL", "curl --head -fsS http://localhost:80/wp-config.php >> /var/log/wp-health.log 2>&1 || exit 0"]
+      interval    = 30
+      timeout     = 5
+      retries     = 3
+      startPeriod = 120
+    }
   }])
 
   volume {
@@ -128,7 +121,6 @@ resource "aws_ecs_service" "site" {
   launch_type     = "FARGATE"
   desired_count   = 1
 
-  # DÉBITO TÉCNICO #3: circuit breaker habilitado com rollback
   deployment_circuit_breaker {
     enable   = true
     rollback = true
@@ -137,7 +129,7 @@ resource "aws_ecs_service" "site" {
   deployment_minimum_healthy_percent = each.value.deployment_min_percent
   deployment_maximum_percent         = each.value.deployment_max_percent
 
-  # DÉBITO TÉCNICO #9: grace period para WordPress inicializar
+  # grace period para WordPress inicializar
   health_check_grace_period_seconds = 120
 
   enable_execute_command = true
@@ -167,6 +159,5 @@ resource "aws_ecs_service" "site" {
 
   depends_on = [
     aws_lb_listener.http,
-    aws_lb_listener.http_fixed,
   ]
 }

@@ -1,5 +1,5 @@
 locals {
-  # Prefixo padrão de todos os recursos — ex: vicunha
+  # Prefixo padrão de todos os recursos 
   name_prefix = join("-", [var.organization_name, var.environment, var.application_name])
 
   is_production  = lower(var.environment) == "prd"

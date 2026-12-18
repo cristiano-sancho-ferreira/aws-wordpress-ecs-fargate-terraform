@@ -12,7 +12,7 @@ phases:
       - docker --version      
       - dotnet --version
 
-      - python parameters.py portalrhweb $ENV
+      - python parameters.py wordpress $ENV
       - ls -la
 
       # Extrai account_client do tfvars gerado — usado nos caminhos do S3

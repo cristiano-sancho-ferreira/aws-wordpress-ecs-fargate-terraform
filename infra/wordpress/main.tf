@@ -12,7 +12,7 @@ locals {
 
 
 module "app_wordpress" {
-  source = "./modules/app-wordpress"
+  source = "./modules/wordpress"
 
   providers = {
     aws           = aws
@@ -47,10 +47,26 @@ module "app_wordpress" {
       target_group_name     = "tg-${var.environment}-portal-wp"
       health_check_path     = "/wp-admin/about.php"
       http_listener_forward = true
-      domain_name           = var.environment == "prd" ? "meurh-${var.environment}.vicunha.com" : "meurh-${var.environment}.vicunha.com"
+      domain_name           = "meurh-${var.environment}.vicunha.com"
       db_name               = "db_wp"
     }
-
   }
 }
+
+
+# module "instance" {
+#   source = "./modules/instance"
+
+#   depends_on = [module.app_wordpress]
+
+#   organization_name = var.organization_name
+#   application_name  = var.application_name
+#   environment       = var.environment
+#   region            = var.region
+#   common_tags       = local.common_tags
+
+#   security_group_id    = module.app_wordpress.security_group_ec2_id
+#   efs_ids              = module.app_wordpress.efs_ids
+#   efs_mount_target_ips = module.app_wordpress.efs_mount_target_ips
+# }
 

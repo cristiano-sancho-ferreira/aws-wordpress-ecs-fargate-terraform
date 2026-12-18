@@ -23,8 +23,13 @@ output "efs_ids" {
 }
 
 output "efs_mount_target_ips" {
-  description = "IPs dos mount targets EFS por site"
-  value       = { for k, v in aws_efs_mount_target.site : k => v.ip_address }
+  description = "IPs dos mount targets EFS por site (privado-a, privado-b, publico)"
+  value = {
+    for k in keys(var.sites) : k => [
+      aws_efs_mount_target.site_a[k].ip_address,
+      aws_efs_mount_target.site_b[k].ip_address
+    ]
+  }
 }
 
 output "alb_dns_names" {
@@ -60,9 +65,24 @@ output "waf_web_acl_arn" {
   value       = aws_wafv2_web_acl.wordpress.arn
 }
 
-output "security_group_id" {
-  description = "ID do security group compartilhado"
+output "security_group_ec2_id" {
+  description = "ID do security group da instancia EC2"
+  value       = aws_security_group.ec2.id
+}
+
+output "security_group_alb_id" {
+  description = "ID do security group do ALB"
   value       = aws_security_group.alb.id
+}
+
+output "security_group_ecs_id" {
+  description = "ID do security group das tasks ECS"
+  value       = aws_security_group.ecs.id
+}
+
+output "security_group_efs_id" {
+  description = "ID do security group dos mount targets EFS"
+  value       = aws_security_group.efs.id
 }
 
 output "log_group_names" {

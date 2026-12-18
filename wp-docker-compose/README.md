@@ -17,6 +17,8 @@ Abra o terminal e digite
 lista docker executando
 - docker ps
 
+http://localhost:8080/wp-login.php
+admin nova_senha
 
 
 fonte: https://www.youtube.com/watch?v=ABYElu6ZDTM
